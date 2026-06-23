@@ -1,5 +1,5 @@
 import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-router-dom'
-import { useEffect, useMemo, useOptimistic, useReducer, useState, type FormEvent } from 'react'
+import { useEffect, useId, useMemo, useOptimistic, useReducer, useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { bookingsApi } from './api'
 import type {
@@ -57,6 +57,11 @@ export default function BookingPage() {
   const navigation = useNavigation()
   const queryClient = useQueryClient()
   const [state, dispatch] = useReducer(reducer, initialBookingState(event.ticketTypes[0]?.id ?? ''))
+  const idBase = useId()
+  const quantityId = `${idBase}-quantity`
+  const attendeeNameId = `${idBase}-attendee-name`
+  const attendeeEmailId = `${idBase}-attendee-email`
+  const attendeePhoneId = `${idBase}-attendee-phone`
   const [confirmedBooking, setConfirmedBooking] = useState<BookingSummary | null>(null)
   const [stepError, setStepError] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -243,9 +248,10 @@ export default function BookingPage() {
             ))}
           </div>
 
-          <label className="field-inline">
+          <label className="field-inline" htmlFor={quantityId}>
             Quantity
             <input
+              id={quantityId}
               type="number"
               min={1}
               max={selectedTicket.available}
@@ -286,9 +292,10 @@ export default function BookingPage() {
             <input type="hidden" name="eventId" value={event.id} />
             <input type="hidden" name="eventTitle" value={event.title} />
 
-            <label>
+            <label htmlFor={attendeeNameId}>
               Full name
               <input
+                id={attendeeNameId}
                 name="name"
                 type="text"
                 value={state.attendee.name}
@@ -299,9 +306,10 @@ export default function BookingPage() {
               {actionErrors?.name ? <span className="field-error">{actionErrors.name}</span> : null}
             </label>
 
-            <label>
+            <label htmlFor={attendeeEmailId}>
               Email
               <input
+                id={attendeeEmailId}
                 name="email"
                 type="email"
                 value={state.attendee.email}
@@ -312,9 +320,10 @@ export default function BookingPage() {
               {actionErrors?.email ? <span className="field-error">{actionErrors.email}</span> : null}
             </label>
 
-            <label>
+            <label htmlFor={attendeePhoneId}>
               Phone
               <input
+                id={attendeePhoneId}
                 name="phone"
                 type="tel"
                 value={state.attendee.phone}

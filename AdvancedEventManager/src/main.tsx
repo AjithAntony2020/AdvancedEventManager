@@ -19,6 +19,8 @@ import { bookingAction } from './features/bookings/action'
 import MyBookingsPage from './features/bookings/MyBookingsPage'
 import CreateEventPage from './features/createEvent/CreateEventPage'
 import { store } from './app/store'
+import { ThemeProvider } from './contexts/ThemeContext'
+import { AuthProvider } from './contexts/AuthContext'
 
 const queryClient = new QueryClient()
 const router = createBrowserRouter([
@@ -55,10 +57,14 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-        <ReactQueryDevtools initialIsOpen={false} />
-      </QueryClientProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} />
+            <ReactQueryDevtools initialIsOpen={false} />
+          </QueryClientProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </Provider>
   </StrictMode>,
 )

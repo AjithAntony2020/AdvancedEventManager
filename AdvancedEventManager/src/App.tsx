@@ -1,7 +1,12 @@
 import { Link, Outlet } from 'react-router-dom'
 import './App.css'
+import { useTheme } from './contexts/ThemeContext'
+import { useAuth } from './contexts/AuthContext'
 
 function App() {
+  const { theme, toggleTheme } = useTheme()
+  const { user, signInDemo, signOut } = useAuth()
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -13,6 +18,23 @@ function App() {
           <Link to="/my-bookings">My Bookings</Link>
           <Link to="/create-event">Create Event</Link>
         </nav>
+        <div className="header-controls">
+          <button type="button" className="secondary-button" onClick={toggleTheme}>
+            Theme: {theme === 'light' ? 'Light' : 'Dark'}
+          </button>
+          {user ? (
+            <>
+              <span className="auth-pill">{user.name}</span>
+              <button type="button" className="secondary-button" onClick={signOut}>
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <button type="button" className="secondary-button" onClick={signInDemo}>
+              Sign In Demo
+            </button>
+          )}
+        </div>
         <p>Discovery, booking, and planning in one place</p>
       </header>
       <Outlet />

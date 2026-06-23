@@ -1,13 +1,27 @@
 :root {
+  --bg-base: #f6fbf9;
+  --fg-base: #102313;
+  --surface: rgba(255, 255, 255, 0.9);
+  --border-soft: #c6dfd3;
+  --muted: #35574c;
+
   font-family:
     'Plus Jakarta Sans', 'Trebuchet MS', 'Segoe UI', Tahoma, sans-serif;
   line-height: 1.45;
   font-weight: 400;
-  color: #102313;
+  color: var(--fg-base);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='dark'] {
+  --bg-base: #0f1714;
+  --fg-base: #e6f1ec;
+  --surface: rgba(21, 30, 27, 0.9);
+  --border-soft: #2f4a42;
+  --muted: #a7c2b7;
 }
 
 * {
@@ -16,10 +30,11 @@
 
 body {
   margin: 0;
+  color: var(--fg-base);
   background:
     radial-gradient(circle at 10% 10%, rgba(91, 158, 132, 0.12), transparent 45%),
     radial-gradient(circle at 90% 0%, rgba(195, 226, 215, 0.45), transparent 35%),
-    #f6fbf9;
+    var(--bg-base);
 }
 
 #root {

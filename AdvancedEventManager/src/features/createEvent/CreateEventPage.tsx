@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -38,6 +38,7 @@ export default function CreateEventPage() {
     (state) => state.createEvent,
   )
   const [validationErrors, setValidationErrors] = useState<string[]>([])
+  const idBase = useId()
 
   const totalPotentialRevenue = useMemo(
     () =>
@@ -173,8 +174,9 @@ export default function CreateEventPage() {
           </div>
 
           <label className="field-inline">
-            Title
+            <span>Title</span>
             <input
+              id={`${idBase}-title`}
               type="text"
               value={form.basic.title}
               onChange={(event) =>
@@ -186,8 +188,9 @@ export default function CreateEventPage() {
           </label>
 
           <label className="field-inline">
-            Description
+            <span>Description</span>
             <textarea
+              id={`${idBase}-description`}
               className="create-textarea"
               value={form.basic.description}
               onChange={(event) =>
@@ -202,8 +205,9 @@ export default function CreateEventPage() {
           </label>
 
           <label className="field-inline">
-            Category
+            <span>Category</span>
             <input
+              id={`${idBase}-category`}
               type="text"
               value={form.basic.category}
               onChange={(event) =>
@@ -215,8 +219,9 @@ export default function CreateEventPage() {
           </label>
 
           <label className="field-inline">
-            Image URL
+            <span>Image URL</span>
             <input
+              id={`${idBase}-image`}
               type="url"
               value={form.basic.image}
               onChange={(event) =>
@@ -238,8 +243,9 @@ export default function CreateEventPage() {
 
           <div className="create-grid-3">
             <label className="field-inline">
-              Date
+              <span>Date</span>
               <input
+                id={`${idBase}-date`}
                 type="date"
                 value={form.schedule.date}
                 onChange={(event) =>
@@ -254,8 +260,9 @@ export default function CreateEventPage() {
             </label>
 
             <label className="field-inline">
-              Time
+              <span>Time</span>
               <input
+                id={`${idBase}-time`}
                 type="time"
                 value={form.schedule.time}
                 onChange={(event) =>
@@ -270,8 +277,9 @@ export default function CreateEventPage() {
             </label>
 
             <label className="field-inline">
-              Location
+              <span>Location</span>
               <input
+                id={`${idBase}-location`}
                 type="text"
                 value={form.schedule.location}
                 onChange={(event) =>
@@ -291,8 +299,9 @@ export default function CreateEventPage() {
               <article key={ticket.id} className="ticket-option selected">
                 <div className="create-ticket-fields">
                   <label>
-                    Name
+                    <span>Name</span>
                     <input
+                      id={`${idBase}-ticket-${ticket.id}-name`}
                       type="text"
                       value={ticket.name}
                       onChange={(event) =>
@@ -308,8 +317,9 @@ export default function CreateEventPage() {
                   </label>
 
                   <label>
-                    Price
+                    <span>Price</span>
                     <input
+                      id={`${idBase}-ticket-${ticket.id}-price`}
                       type="number"
                       min={0}
                       value={ticket.price}
@@ -326,8 +336,9 @@ export default function CreateEventPage() {
                   </label>
 
                   <label>
-                    Available
+                    <span>Available</span>
                     <input
+                      id={`${idBase}-ticket-${ticket.id}-available`}
                       type="number"
                       min={1}
                       value={ticket.available}

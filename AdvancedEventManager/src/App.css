@@ -12,6 +12,7 @@
   max-width: 1140px;
   margin: 0 auto;
   padding: 22px 20px 0;
+  color: var(--fg-base);
 }
 
 .brand-link {
@@ -38,7 +39,23 @@
 
 .app-header p {
   margin-top: 4px;
-  color: #35574c;
+  color: var(--muted);
+}
+
+.header-controls {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.auth-pill {
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-weight: 700;
 }
 
 .events-hero {
@@ -115,10 +132,10 @@
 }
 
 .event-card {
-  border: 1px solid #c6dfd3;
+  border: 1px solid var(--border-soft);
   border-radius: 14px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: 0 10px 22px rgba(26, 66, 52, 0.08);
 }
 
@@ -354,11 +371,51 @@
 }
 
 .booking-panel {
-  border: 1px solid #c6dfd3;
+  border: 1px solid var(--border-soft);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--surface);
   box-shadow: 0 10px 22px rgba(26, 66, 52, 0.08);
   padding: 18px;
+}
+
+:root[data-theme='dark'] .top-nav a,
+:root[data-theme='dark'] .secondary-button,
+:root[data-theme='dark'] .event-footer button,
+:root[data-theme='dark'] .filter-chip {
+  background: rgba(18, 26, 24, 0.9);
+  color: #d2e9df;
+  border-color: #4b7c6c;
+}
+
+:root[data-theme='dark'] .primary-button,
+:root[data-theme='dark'] .book-now-button {
+  background: linear-gradient(135deg, #3e876e, #2d6552);
+}
+
+:root[data-theme='dark'] .my-booking-card,
+:root[data-theme='dark'] .details-copy,
+:root[data-theme='dark'] .details-section,
+:root[data-theme='dark'] .info-card,
+:root[data-theme='dark'] .ticket-card,
+:root[data-theme='dark'] .event-card,
+:root[data-theme='dark'] .booking-panel {
+  background: rgba(21, 30, 27, 0.9);
+  border-color: #2f4a42;
+}
+
+:root[data-theme='dark'] .event-card h2,
+:root[data-theme='dark'] .details-copy h1,
+:root[data-theme='dark'] .booking-header h1,
+:root[data-theme='dark'] .my-booking-card h2 {
+  color: #eaf5f0;
+}
+
+:root[data-theme='dark'] .hero-copy,
+:root[data-theme='dark'] .event-card p,
+:root[data-theme='dark'] .booking-card-content,
+:root[data-theme='dark'] .booking-panel-header p,
+:root[data-theme='dark'] .app-header p {
+  color: #b4cdc3;
 }
 
 .booking-panel-header h2 {
@@ -665,6 +722,11 @@
   .bookings-filter-bar,
   .booking-card-actions {
     flex-direction: column;
+  }
+
+  .header-controls {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .create-grid-3,
