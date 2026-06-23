@@ -1,0 +1,27 @@
+:root {
+  font-family:
+    'Plus Jakarta Sans', 'Trebuchet MS', 'Segoe UI', Tahoma, sans-serif;
+  line-height: 1.45;
+  font-weight: 400;
+  color: #102313;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(91, 158, 132, 0.12), transparent 45%),
+    radial-gradient(circle at 90% 0%, rgba(195, 226, 215, 0.45), transparent 35%),
+    #f6fbf9;
+}
+
+#root {
+  min-height: 100vh;
+}

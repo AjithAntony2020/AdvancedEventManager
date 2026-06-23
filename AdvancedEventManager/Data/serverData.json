@@ -1,0 +1,132 @@
+{
+ "events": [
+ {
+ "id": "1",
+ "title": "React Summit 2024",
+ "description": "Annual React conference",
+ "category": "Technology",
+ "date": "2024-07-15",
+ "time": "09:00 AM",
+ "location": "San Francisco, CA",
+ "image": "https://via.placeholder.com/400x200",
+ "organizerName": "Tech Events Inc",
+ "ticketTypes": [
+ { "id": "1", "name": "General", "price": 99, "available": 100 },
+ { "id": "2", "name": "VIP", "price": 299, "available": 20 }
+ ],
+ "likes": 45,
+ "featured": true
+ },
+ {
+ "id": "2",
+ "title": "UX Design Bootcamp",
+ "description": "Hands-on workshop for modern user experience design",
+ "category": "Design",
+ "date": "2024-08-10",
+ "time": "10:00 AM",
+ "location": "Toronto, ON",
+ "image": "https://via.placeholder.com/400x200",
+ "organizerName": "Creative Minds Studio",
+ "ticketTypes": [
+ { "id": "1", "name": "Standard", "price": 79, "available": 120 },
+ { "id": "2", "name": "Workshop Pass", "price": 149, "available": 40 }
+ ],
+ "likes": 28,
+ "featured": false
+ },
+ {
+ "id": "3",
+ "title": "Cloud DevOps Conference",
+ "description": "Explore CI/CD, Kubernetes, and cloud-native architectures",
+ "category": "Technology",
+ "date": "2024-09-05",
+ "time": "08:30 AM",
+ "location": "New York, NY",
+ "image": "https://via.placeholder.com/400x200",
+ "organizerName": "Future Stack Labs",
+ "ticketTypes": [
+ { "id": "1", "name": "General", "price": 129, "available": 150 },
+ { "id": "2", "name": "Executive", "price": 349, "available": 25 }
+ ],
+ "likes": 63,
+ "featured": true
+ },
+ {
+ "id": "4",
+ "title": "Startup Networking Night",
+ "description": "Connect with founders, investors, and product leaders",
+ "category": "Business",
+ "date": "2024-10-12",
+ "time": "06:00 PM",
+ "location": "Vancouver, BC",
+ "image": "https://via.placeholder.com/400x200",
+ "organizerName": "NorthHub Events",
+ "ticketTypes": [
+ { "id": "1", "name": "Entry", "price": 39, "available": 200 },
+ { "id": "2", "name": "VIP Networking", "price": 99, "available": 60 }
+ ],
+ "likes": 17,
+ "featured": false
+ },
+ {
+ "id": "5",
+ "title": "AI Product Leadership Forum",
+ "description": "A full-day forum on building and scaling AI-powered products",
+ "category": "Technology",
+ "date": "2024-11-06",
+ "time": "09:30 AM",
+ "location": "Seattle, WA",
+ "image": "https://via.placeholder.com/400x200",
+ "organizerName": "Product Innovators Guild",
+ "ticketTypes": [
+ { "id": "1", "name": "General", "price": 119, "available": 140 },
+ { "id": "2", "name": "Leadership Pass", "price": 259, "available": 35 }
+ ],
+ "likes": 31,
+ "featured": true
+ },
+ {
+ "id": "6",
+ "title": "Community Music Festival",
+ "description": "An outdoor festival featuring local bands, food trucks, and art booths",
+ "category": "Entertainment",
+ "date": "2024-12-14",
+ "time": "04:00 PM",
+ "location": "Calgary, AB",
+ "image": "https://via.placeholder.com/400x200",
+ "organizerName": "CityPulse Events",
+ "ticketTypes": [
+ { "id": "1", "name": "Regular", "price": 55, "available": 300 },
+ { "id": "2", "name": "Front Stage", "price": 125, "available": 80 }
+ ],
+ "likes": 22,
+ "featured": false
+ }
+ ],
+"bookings": [
+ {
+ "id": "1",
+ "userId": "user1",
+ "eventId": "1",
+ "eventTitle": "React Summit 2024",
+ "eventDate": "2024-07-15",
+ "tickets": [{ "type": "General", "quantity": 2, "price": 99 }],
+ "attendees": [
+ { "name": "John Doe", "email": "john@example.com", "phone": "1234567890" }
+ ],
+ "totalAmount": 198,
+ "status": "confirmed",
+ "bookingDate": "2024-02-01T10:30:00Z",
+ "referenceNumber": "BK123456"
+ }
+ ],
+ "users": [
+ {
+ "id": "user1",
+ "name": "John Doe",
+ "email": "john@example.com",
+ "preferences": { "theme": "dark" },
+ "favoriteEvents": ["1", "3"]
+ }
+ ]
+}
