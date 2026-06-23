@@ -1,12 +1,11 @@
-import { useId, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useId, useMemo, useState } from 'react'
+import { Link, useActionData, useNavigate, useSubmit, useRouteLoaderData } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   addTicketType,
   clearCreateEventDraft,
   nextStep,
   previousStep,
-  publishEventThunk,
   removeTicketType,
   resetCreateEventForm,
   setBasicField,
@@ -14,6 +13,7 @@ import {
   setTicketField,
 } from './createEventSlice'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import type { RootLoaderData } from '../../rootData'
 
 const isValidImageUrl = (value: string) => {
   try {
@@ -33,7 +33,13 @@ const formatCurrency = (value: number) =>
 export default function CreateEventPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const submit = useSubmit()
   const queryClient = useQueryClient()
+  const actionData = useActionData() as
+    | { ok: true; created: { id: string } }
+    | { ok: false; error: string }
+    | undefined
+  const rootData = useRouteLoaderData('root') as RootLoaderData
   const { step, form, publishError, publishStatus } = useAppSelector(
     (state) => state.createEvent,
   )
@@ -120,17 +126,29 @@ export default function CreateEventPage() {
       return
     }
 
-    try {
-      const created = await dispatch(publishEventThunk()).unwrap()
-      clearCreateEventDraft()
-      dispatch(resetCreateEventForm())
-      setValidationErrors([])
-      await queryClient.invalidateQueries({ queryKey: ['events'] })
-      navigate(`/events/${created.id}`)
-    } catch {
-      // handled by slice state
-    }
+    const formData = new FormData()
+    formData.set('title', form.basic.title)
+    formData.set('description', form.basic.description)
+    formData.set('category', form.basic.category)
+    formData.set('image', form.basic.image)
+    formData.set('date', form.schedule.date)
+    formData.set('time', form.schedule.time)
+    formData.set('location', form.schedule.location)
+    formData.set('tickets', JSON.stringify(form.ticketTypes))
+    formData.set('authorId', rootData.currentUser.id)
+    submit(formData, { method: 'post' })
   }
+
+  useEffect(() => {
+    if (!actionData?.ok) {
+      return
+    }
+
+    clearCreateEventDraft()
+    dispatch(resetCreateEventForm())
+    void queryClient.invalidateQueries({ queryKey: ['events'] })
+    navigate(`/events/${actionData.created.id}`)
+  }, [actionData, dispatch, navigate, queryClient])
 
   return (
     <main className="create-event-page">
@@ -164,6 +182,10 @@ export default function CreateEventPage() {
 
       {publishError ? (
         <p className="field-error booking-error">{publishError}</p>
+      ) : null}
+
+      {actionData && !actionData.ok ? (
+        <p className="field-error booking-error">{actionData.error}</p>
       ) : null}
 
       {step === 1 ? (

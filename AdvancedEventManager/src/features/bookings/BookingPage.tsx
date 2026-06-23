@@ -1,14 +1,13 @@
 import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-router-dom'
-import { useEffect, useId, useMemo, useOptimistic, useReducer, useState, type FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { bookingsApi } from './api'
+import { useEffect, useId, useMemo, useReducer, useState } from 'react'
 import type {
   BookingActionData,
   BookingLoaderData,
-  BookingSelection,
   BookingState,
   BookingSummary,
 } from './types'
+import { useRouteLoaderData } from 'react-router-dom'
+import type { RootLoaderData } from '../../rootData'
 
 const initialBookingState = (ticketId: string): BookingState => ({
   step: 1,
@@ -54,8 +53,8 @@ const formatCurrency = (value: number) =>
 export default function BookingPage() {
   const { event } = useLoaderData() as BookingLoaderData
   const actionData = useActionData() as BookingActionData | undefined
+  const rootData = useRouteLoaderData('root') as RootLoaderData
   const navigation = useNavigation()
-  const queryClient = useQueryClient()
   const [state, dispatch] = useReducer(reducer, initialBookingState(event.ticketTypes[0]?.id ?? ''))
   const idBase = useId()
   const quantityId = `${idBase}-quantity`
@@ -64,11 +63,6 @@ export default function BookingPage() {
   const attendeePhoneId = `${idBase}-attendee-phone`
   const [confirmedBooking, setConfirmedBooking] = useState<BookingSummary | null>(null)
   const [stepError, setStepError] = useState<string | null>(null)
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const [optimisticBooking, addOptimisticBooking] = useOptimistic(
-    confirmedBooking,
-    (_current, nextBooking: BookingSummary | null) => nextBooking,
-  )
 
   const selectedTicket = useMemo(
     () => event.ticketTypes.find((ticket) => ticket.id === state.selectedTicketId) ?? event.ticketTypes[0],
@@ -79,72 +73,18 @@ export default function BookingPage() {
   const actionErrors = actionData && !actionData.ok ? actionData.errors : undefined
   const progressPercent = Math.round((state.step / 3) * 100)
 
-  const bookingMutation = useMutation({
-    mutationFn: bookingsApi.createBooking,
-    onMutate: async (payload: {
-      userId: string
-      eventId: string
-      eventTitle: string
-      eventDate: string
-      attendee: BookingState['attendee']
-      selection: BookingSelection
-    }) => {
-      setSubmitError(null)
-      const optimistic: BookingSummary = {
-        id: 'optimistic',
-        userId: payload.userId,
-        eventId: payload.eventId,
-        eventTitle: payload.eventTitle,
-        eventDate: payload.eventDate,
-        ticketName: payload.selection.ticketName,
-        quantity: payload.selection.quantity,
-        totalAmount: payload.selection.totalAmount,
-        attendee: payload.attendee,
-        referenceNumber: 'Pending confirmation',
-        status: 'confirmed',
-        bookingDate: new Date().toISOString(),
-      }
-
-      addOptimisticBooking(optimistic)
-
-      await queryClient.cancelQueries({ queryKey: ['bookings', payload.eventId] })
-      const previousBookings =
-        queryClient.getQueryData<BookingSummary[]>(['bookings', payload.eventId]) ?? []
-
-      queryClient.setQueryData<BookingSummary[]>(
-        ['bookings', payload.eventId],
-        [optimistic, ...previousBookings],
-      )
-
-      return { previousBookings }
-    },
-    onError: (error, payload, context) => {
-      addOptimisticBooking(null)
-      queryClient.setQueryData<BookingSummary[]>(
-        ['bookings', payload.eventId],
-        context?.previousBookings ?? [],
-      )
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : 'Booking failed. Please try again.',
-      )
-    },
-    onSuccess: (booking, payload) => {
-      setConfirmedBooking(booking)
-      queryClient.setQueryData<BookingSummary[]>(
-        ['bookings', payload.eventId],
-        (current = []) => [booking, ...current.filter((item) => item.id !== 'optimistic')],
-      )
-    },
-  })
-
   useEffect(() => {
     if (actionData?.intent === 'validate-attendee' && actionData.ok && state.step === 2) {
       setStepError(null)
       dispatch({ type: 'go-to-step', step: 3 })
     }
   }, [actionData, state.step])
+
+  useEffect(() => {
+    if (actionData?.intent === 'confirm-booking' && actionData.ok) {
+      setConfirmedBooking(actionData.booking)
+    }
+  }, [actionData])
 
   const goToStep2 = () => {
     if (!selectedTicket) {
@@ -164,36 +104,6 @@ export default function BookingPage() {
 
     setStepError(null)
     dispatch({ type: 'go-to-step', step: 2 })
-  }
-
-  const handleConfirmBooking = (submitEvent: FormEvent<HTMLFormElement>) => {
-    if (!selectedTicket) {
-      submitEvent.preventDefault()
-      return
-    }
-
-    if (!state.attendee.name || !state.attendee.email || !state.attendee.phone) {
-      setStepError('Attendee details are required before confirming booking.')
-      dispatch({ type: 'go-to-step', step: 2 })
-      return
-    }
-
-    setStepError(null)
-
-    bookingMutation.mutate({
-      userId: 'user1',
-      eventId: event.id,
-      eventTitle: event.title,
-      eventDate: event.date,
-      attendee: state.attendee,
-      selection: {
-        ticketId: selectedTicket.id,
-        ticketName: selectedTicket.name,
-        quantity: state.quantity,
-        price: selectedTicket.price,
-        totalAmount,
-      },
-    })
   }
 
   if (!selectedTicket) {
@@ -379,16 +289,18 @@ export default function BookingPage() {
             </div>
           </div>
 
-          {optimisticBooking ? (
+          {navigation.state !== 'idle' ? (
             <div className="optimistic-banner">
               <strong>Processing booking...</strong>
               <p>
-                {optimisticBooking.ticketName} for {optimisticBooking.attendee.name} is being confirmed.
+                {selectedTicket.name} for {state.attendee.name || 'attendee'} is being confirmed.
               </p>
             </div>
           ) : null}
 
-          {submitError ? <p className="field-error booking-error">{submitError}</p> : null}
+          {actionData?.intent === 'confirm-booking' && !actionData.ok ? (
+            <p className="field-error booking-error">{actionData.errors.form}</p>
+          ) : null}
 
           {confirmedBooking ? (
             <div className="success-card">
@@ -397,7 +309,17 @@ export default function BookingPage() {
             </div>
           ) : null}
 
-          <form onSubmit={handleConfirmBooking} className="confirm-form">
+          <Form method="post" className="confirm-form">
+            <input type="hidden" name="intent" value="confirm-booking" />
+            <input type="hidden" name="ticketId" value={state.selectedTicketId} />
+            <input type="hidden" name="quantity" value={String(state.quantity)} />
+            <input type="hidden" name="eventId" value={event.id} />
+            <input type="hidden" name="eventTitle" value={event.title} />
+            <input type="hidden" name="userId" value={rootData.currentUser.id} />
+            <input type="hidden" name="name" value={state.attendee.name} />
+            <input type="hidden" name="email" value={state.attendee.email} />
+            <input type="hidden" name="phone" value={state.attendee.phone} />
+
             <div className="form-actions">
               <button
                 type="button"
@@ -409,11 +331,11 @@ export default function BookingPage() {
               >
                 Edit attendee info
               </button>
-              <button type="submit" className="primary-button" disabled={bookingMutation.isPending}>
+              <button type="submit" className="primary-button" disabled={navigation.state !== 'idle'}>
                 Confirm booking
               </button>
             </div>
-          </form>
+          </Form>
         </section>
       )}
     </main>

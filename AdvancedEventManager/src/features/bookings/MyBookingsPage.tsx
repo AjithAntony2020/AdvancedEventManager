@@ -1,14 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import {
-  useCancelBookingMutation,
-  useCancelledBookingsQuery,
-  usePastBookingsQuery,
-  useUpcomingBookingsQuery,
-} from './queries'
-import type { BookingFilter } from './types'
-
-const USER_ID = 'user1'
+import { Link, useFetcher, useLoaderData, useRouteLoaderData } from 'react-router-dom'
+import type { BookingFilter, BookingSummary } from './types'
+import type { RootLoaderData } from '../../rootData'
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-US', {
@@ -18,26 +11,26 @@ const formatCurrency = (value: number) =>
 
 export default function MyBookingsPage() {
   const [filter, setFilter] = useState<BookingFilter>('upcoming')
+  const fetcher = useFetcher<{ ok: boolean; error?: string }>()
+  const rootData = useRouteLoaderData('root') as RootLoaderData
+  const { bookings } = useLoaderData() as { bookings: BookingSummary[] }
 
-  const upcomingQuery = useUpcomingBookingsQuery(USER_ID, filter === 'upcoming')
-  const pastQuery = usePastBookingsQuery(USER_ID, filter === 'past')
-  const cancelledQuery = useCancelledBookingsQuery(USER_ID, filter === 'cancelled')
-
-  const cancelMutation = useCancelBookingMutation(USER_ID)
-
-  const activeQuery = useMemo(() => {
-    if (filter === 'past') {
-      return pastQuery
-    }
-
+  const visibleBookings = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10)
     if (filter === 'cancelled') {
-      return cancelledQuery
+      return bookings.filter((booking) => booking.status === 'cancelled')
     }
-
-    return upcomingQuery
-  }, [filter, upcomingQuery, pastQuery, cancelledQuery])
-
-  const bookings = activeQuery.data ?? []
+    if (filter === 'past') {
+      return bookings.filter(
+        (booking) =>
+          booking.status !== 'cancelled' && booking.eventDate.slice(0, 10) < today,
+      )
+    }
+    return bookings.filter(
+      (booking) =>
+        booking.status !== 'cancelled' && booking.eventDate.slice(0, 10) >= today,
+    )
+  }, [bookings, filter])
 
   return (
     <main className="my-bookings-page">
@@ -76,19 +69,13 @@ export default function MyBookingsPage() {
         </button>
       </section>
 
-      {activeQuery.isLoading ? <p className="status">Loading bookings...</p> : null}
-
-      {activeQuery.isError ? (
-        <p className="status error">Could not load bookings. Please refresh.</p>
-      ) : null}
-
-      {!activeQuery.isLoading && !activeQuery.isError && bookings.length === 0 ? (
+      {visibleBookings.length === 0 ? (
         <p className="status">No {filter} bookings yet.</p>
       ) : null}
 
-      {!activeQuery.isLoading && !activeQuery.isError && bookings.length > 0 ? (
+      {visibleBookings.length > 0 ? (
         <section className="my-bookings-grid" aria-live="polite">
-          {bookings.map((booking) => (
+          {visibleBookings.map((booking) => (
             <article key={booking.id} className="my-booking-card">
               <header>
                 <h2>{booking.eventTitle}</h2>
@@ -112,14 +99,22 @@ export default function MyBookingsPage() {
                   Event details
                 </Link>
                 {booking.status !== 'cancelled' ? (
-                  <button
-                    type="button"
-                    className="danger-button"
-                    onClick={() => cancelMutation.mutate(booking.id)}
-                    disabled={cancelMutation.isPending}
-                  >
-                    Cancel booking
-                  </button>
+                  <fetcher.Form method="post">
+                    <input type="hidden" name="intent" value="cancel-booking" />
+                    <input type="hidden" name="bookingId" value={booking.id} />
+                    <input
+                      type="hidden"
+                      name="userId"
+                      value={rootData.currentUser.id}
+                    />
+                    <button
+                      type="submit"
+                      className="danger-button"
+                      disabled={fetcher.state !== 'idle'}
+                    >
+                      Cancel booking
+                    </button>
+                  </fetcher.Form>
                 ) : null}
               </div>
             </article>
@@ -127,11 +122,9 @@ export default function MyBookingsPage() {
         </section>
       ) : null}
 
-      {cancelMutation.isError ? (
+      {fetcher.data?.ok === false ? (
         <p className="field-error booking-error">
-          {cancelMutation.error instanceof Error
-            ? cancelMutation.error.message
-            : 'Cancellation failed. Please try again.'}
+          {fetcher.data.error ?? 'Cancellation failed. Please try again.'}
         </p>
       ) : null}
     </main>

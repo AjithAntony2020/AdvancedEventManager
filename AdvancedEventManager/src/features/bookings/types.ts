@@ -51,6 +51,16 @@ export type BookingActionData =
       ok: false
       errors: BookingActionErrorMap
     }
+  | {
+      intent: 'confirm-booking'
+      ok: true
+      booking: BookingSummary
+    }
+  | {
+      intent: 'confirm-booking'
+      ok: false
+      errors: BookingActionErrorMap & { form?: string }
+    }
 
 export interface BookingLoaderData {
   event: EventItem

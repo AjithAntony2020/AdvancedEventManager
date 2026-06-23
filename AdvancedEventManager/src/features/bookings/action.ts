@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs } from 'react-router-dom'
 import { eventsApi } from '../events/api'
+import { bookingsApi } from './api'
 import type { BookingActionData, BookingActionErrorMap } from './types'
 
 const validateAttendee = (formData: FormData) => {
@@ -29,6 +30,7 @@ const validateAttendee = (formData: FormData) => {
 export const bookingAction = async ({ request, params }: ActionFunctionArgs) => {
   const eventId = params.eventId
   const formData = await request.formData()
+  const intent = String(formData.get('intent') ?? 'validate-attendee')
   const ticketId = String(formData.get('ticketId') ?? '')
   const quantity = Number(formData.get('quantity') ?? 0)
 
@@ -89,6 +91,38 @@ export const bookingAction = async ({ request, params }: ActionFunctionArgs) => 
       ok: false,
       errors: attendeeResult.errors,
     } satisfies BookingActionData
+  }
+
+  if (intent === 'confirm-booking') {
+    const userId = String(formData.get('userId') ?? 'user1')
+
+    try {
+      const booking = await bookingsApi.createBooking({
+        userId,
+        eventId,
+        eventTitle: event.title,
+        eventDate: event.date,
+        attendee: attendeeResult.attendee,
+        selection,
+      })
+
+      return {
+        intent: 'confirm-booking',
+        ok: true,
+        booking,
+      } satisfies BookingActionData
+    } catch (error) {
+      return {
+        intent: 'confirm-booking',
+        ok: false,
+        errors: {
+          form:
+            error instanceof Error
+              ? error.message
+              : 'Booking failed. Please try again.',
+        },
+      } satisfies BookingActionData
+    }
   }
 
   return {

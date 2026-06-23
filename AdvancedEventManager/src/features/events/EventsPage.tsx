@@ -1,6 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useLikeEventMutation, useEventsQuery } from './queries'
+import { Link, useLoaderData } from 'react-router-dom'
 import type { EventFilters, EventItem } from './types'
 
 const initialFilters: EventFilters = {
@@ -20,8 +19,8 @@ const getMaxTicketPrice = (event: EventItem) =>
   Math.max(...event.ticketTypes.map((ticket) => ticket.price))
 
 export default function EventsPage() {
-  const { data: events = [], isLoading, isError } = useEventsQuery()
-  const likeMutation = useLikeEventMutation()
+  const { events } = useLoaderData() as { events: EventItem[] }
+  const [likedMap, setLikedMap] = useState<Record<string, number>>({})
   const [filters, setFilters] = useState<EventFilters>(initialFilters)
   const deferredSearch = useDeferredValue(filters.search)
 
@@ -69,14 +68,6 @@ export default function EventsPage() {
         return getMinTicketPrice(a) - getMinTicketPrice(b)
       })
   }, [events, deferredSearch, filters])
-
-  if (isLoading) {
-    return <p className="status">Loading events...</p>
-  }
-
-  if (isError) {
-    return <p className="status error">Could not load events right now.</p>
-  }
 
   return (
     <main className="events-page">
@@ -213,10 +204,14 @@ export default function EventsPage() {
                 <div className="event-actions">
                   <button
                     type="button"
-                    onClick={() => likeMutation.mutate(event)}
-                    disabled={likeMutation.isPending}
+                    onClick={() =>
+                      setLikedMap((current) => ({
+                        ...current,
+                        [event.id]: (current[event.id] ?? event.likes) + 1,
+                      }))
+                    }
                   >
-                    Favorite ({event.likes})
+                    Favorite ({likedMap[event.id] ?? event.likes})
                   </button>
                   <Link to={`/events/${event.id}`} className="details-link">
                     Details

@@ -1,9 +1,10 @@
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useNavigation } from 'react-router-dom'
 import './App.css'
 import { useTheme } from './contexts/ThemeContext'
 import { useAuth } from './contexts/AuthContext'
 
 function App() {
+  const navigation = useNavigation()
   const { theme, toggleTheme } = useTheme()
   const { user, signInDemo, signOut } = useAuth()
 
@@ -37,6 +38,11 @@ function App() {
         </div>
         <p>Discovery, booking, and planning in one place</p>
       </header>
+      {navigation.state !== 'idle' ? (
+        <div className="route-loading" aria-live="polite">
+          Loading...
+        </div>
+      ) : null}
       <Outlet />
     </div>
   )
