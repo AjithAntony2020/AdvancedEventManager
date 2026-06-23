@@ -1,52 +1,17 @@
-import type { EventItem, ServerData } from './types'
-
-const EVENTS_URL = '/Data/serverData.json'
-const CREATED_EVENTS_KEY = 'aem-created-events'
+import type { EventItem } from './types'
+import { jsonRequest } from '../../lib/apiClient'
 
 const delay = async (ms = 220) => {
   await new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-const readCreatedEvents = (): EventItem[] => {
-  const raw = localStorage.getItem(CREATED_EVENTS_KEY)
-  if (!raw) {
-    return []
-  }
-
-  try {
-    return JSON.parse(raw) as EventItem[]
-  } catch {
-    return []
-  }
-}
-
-const writeCreatedEvents = (events: EventItem[]) => {
-  localStorage.setItem(CREATED_EVENTS_KEY, JSON.stringify(events))
-}
-
-const nextEventId = (items: EventItem[]) => {
-  const max = items.reduce(
-    (highest, item) => Math.max(highest, Number(item.id) || 0),
-    0,
-  )
-  return String(max + 1)
-}
-
 export const eventsApi = {
   async getEvents() {
-    const response = await fetch(EVENTS_URL)
-    if (!response.ok) {
-      throw new Error('Failed to load events data')
-    }
-
-    const payload = (await response.json()) as ServerData
-    const created = readCreatedEvents()
-    return [...created, ...payload.events]
+    return jsonRequest<EventItem[]>('/events')
   },
 
   async getEventById(id: string) {
-    const events = await eventsApi.getEvents()
-    return events.find((event) => event.id === id) ?? null
+    return jsonRequest<EventItem>(`/events/${id}`).catch(() => null)
   },
 
   async getReviews(id: string) {
@@ -95,27 +60,13 @@ export const eventsApi = {
     ticketTypes: EventItem['ticketTypes']
   }) {
     await delay(350)
-    const allEvents = await this.getEvents()
-
-    const createdEvent: EventItem = {
-      id: nextEventId(allEvents),
-      title: payload.title,
-      description: payload.description,
-      category: payload.category,
-      date: payload.date,
-      time: payload.time,
-      location: payload.location,
-      image: payload.image,
-      organizerName: payload.organizerName,
-      ticketTypes: payload.ticketTypes,
-      likes: 0,
-      featured: false,
-    }
-
-    const currentCreated = readCreatedEvents()
-    currentCreated.unshift(createdEvent)
-    writeCreatedEvents(currentCreated)
-
-    return createdEvent
+    return jsonRequest<EventItem>('/events', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...payload,
+        likes: 0,
+        featured: false,
+      }),
+    })
   },
 }
