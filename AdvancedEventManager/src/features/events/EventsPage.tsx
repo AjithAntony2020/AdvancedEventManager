@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useLikeEventMutation, useEventsQuery } from './queries'
 import type { EventFilters, EventItem } from './types'
 
@@ -209,13 +210,18 @@ export default function EventsPage() {
                   From ${getMinTicketPrice(event)}
                   {event.featured ? ' • Featured' : ''}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => likeMutation.mutate(event)}
-                  disabled={likeMutation.isPending}
-                >
-                  Favorite ({event.likes})
-                </button>
+                <div className="event-actions">
+                  <button
+                    type="button"
+                    onClick={() => likeMutation.mutate(event)}
+                    disabled={likeMutation.isPending}
+                  >
+                    Favorite ({event.likes})
+                  </button>
+                  <Link to={`/events/${event.id}`} className="details-link">
+                    Details
+                  </Link>
+                </div>
               </div>
             </div>
           </article>

@@ -1,13 +1,17 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import './App.css'
-import EventsPage from './features/events/EventsPage'
 
 function App() {
   return (
-    <Routes>
-      <Route path="/events" element={<EventsPage />} />
-      <Route path="*" element={<Navigate to="/events" replace />} />
-    </Routes>
+    <div className="app-shell">
+      <header className="app-header">
+        <Link to="/events" className="brand-link">
+          Advanced Event Manager
+        </Link>
+        <p>Discovery, booking, and planning in one place</p>
+      </header>
+      <Outlet />
+    </div>
   )
 }
 
