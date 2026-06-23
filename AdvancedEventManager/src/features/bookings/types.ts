@@ -16,14 +16,20 @@ export interface AttendeeInfo {
 
 export interface BookingSummary {
   id: string
+  userId: string
   eventId: string
   eventTitle: string
+  eventDate: string
   ticketName: string
   quantity: number
   totalAmount: number
   attendee: AttendeeInfo
   referenceNumber: string
+  status: 'confirmed' | 'cancelled'
+  bookingDate: string
 }
+
+export type BookingFilter = 'upcoming' | 'past' | 'cancelled'
 
 export interface BookingActionErrorMap {
   name?: string

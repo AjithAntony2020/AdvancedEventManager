@@ -21,6 +21,21 @@
   text-decoration: none;
 }
 
+.top-nav {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.top-nav a {
+  text-decoration: none;
+  color: #1f634d;
+  border: 1px solid #2f7a60;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 700;
+}
+
 .app-header p {
   margin-top: 4px;
   color: #35574c;
@@ -467,10 +482,122 @@
   margin-top: 18px;
 }
 
+.my-bookings-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 52px;
+}
+
+.bookings-filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-chip {
+  border: 1px solid #8ab8a5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f634d;
+  font-weight: 700;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  border-color: #2f7a60;
+  background: #edf6f2;
+}
+
+.my-bookings-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.my-booking-card {
+  border: 1px solid #c6dfd3;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 22px rgba(26, 66, 52, 0.08);
+  padding: 14px;
+}
+
+.my-booking-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.my-booking-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #102313;
+}
+
+.booking-status {
+  text-transform: capitalize;
+  font-size: 0.78rem;
+  border-radius: 999px;
+  padding: 4px 8px;
+  border: 1px solid #95b6a6;
+}
+
+.booking-status.confirmed {
+  background: #ebf7f2;
+  color: #1f634d;
+}
+
+.booking-status.cancelled {
+  background: #fbeaea;
+  color: #8a2f2f;
+  border-color: #d89a9a;
+}
+
+.booking-card-content {
+  margin-top: 10px;
+  display: grid;
+  gap: 4px;
+  color: #2a5a49;
+}
+
+.booking-card-content p {
+  margin: 0;
+}
+
+.booking-card-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.danger-button {
+  border: 1px solid #a34848;
+  background: #fff5f5;
+  color: #8a2f2f;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.danger-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 @media (max-width: 760px) {
   .booking-steps,
   .ticket-picker {
     grid-template-columns: 1fr;
+  }
+
+  .top-nav,
+  .bookings-filter-bar,
+  .booking-card-actions {
+    flex-direction: column;
   }
 }
 

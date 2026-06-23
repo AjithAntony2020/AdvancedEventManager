@@ -77,21 +77,27 @@ export default function BookingPage() {
   const bookingMutation = useMutation({
     mutationFn: bookingsApi.createBooking,
     onMutate: async (payload: {
+      userId: string
       eventId: string
       eventTitle: string
+      eventDate: string
       attendee: BookingState['attendee']
       selection: BookingSelection
     }) => {
       setSubmitError(null)
       const optimistic: BookingSummary = {
         id: 'optimistic',
+        userId: payload.userId,
         eventId: payload.eventId,
         eventTitle: payload.eventTitle,
+        eventDate: payload.eventDate,
         ticketName: payload.selection.ticketName,
         quantity: payload.selection.quantity,
         totalAmount: payload.selection.totalAmount,
         attendee: payload.attendee,
         referenceNumber: 'Pending confirmation',
+        status: 'confirmed',
+        bookingDate: new Date().toISOString(),
       }
 
       addOptimisticBooking(optimistic)
@@ -170,8 +176,10 @@ export default function BookingPage() {
     setStepError(null)
 
     bookingMutation.mutate({
+      userId: 'user1',
       eventId: event.id,
       eventTitle: event.title,
+      eventDate: event.date,
       attendee: state.attendee,
       selection: {
         ticketId: selectedTicket.id,

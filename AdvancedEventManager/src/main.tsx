@@ -15,6 +15,7 @@ import { eventDetailsLoader } from './features/events/detailLoader'
 import BookingPage from './features/bookings/BookingPage'
 import { bookingLoader } from './features/bookings/loader'
 import { bookingAction } from './features/bookings/action'
+import MyBookingsPage from './features/bookings/MyBookingsPage'
 
 const queryClient = new QueryClient()
 const router = createBrowserRouter([
@@ -34,6 +35,10 @@ const router = createBrowserRouter([
         element: <BookingPage />,
         loader: bookingLoader,
         action: bookingAction,
+      },
+      {
+        path: 'my-bookings',
+        element: <MyBookingsPage />,
       },
       { path: '*', element: <Navigate to="/events" replace /> },
     ],

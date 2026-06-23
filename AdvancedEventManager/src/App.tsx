@@ -8,6 +8,10 @@ function App() {
         <Link to="/events" className="brand-link">
           Advanced Event Manager
         </Link>
+        <nav className="top-nav" aria-label="Primary">
+          <Link to="/events">Events</Link>
+          <Link to="/my-bookings">My Bookings</Link>
+        </nav>
         <p>Discovery, booking, and planning in one place</p>
       </header>
       <Outlet />
