@@ -1,0 +1,440 @@
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  addTicketType,
+  clearCreateEventDraft,
+  nextStep,
+  previousStep,
+  publishEventThunk,
+  removeTicketType,
+  resetCreateEventForm,
+  setBasicField,
+  setScheduleField,
+  setTicketField,
+} from './createEventSlice'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+
+const isValidImageUrl = (value: string) => {
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(value)
+
+export default function CreateEventPage() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { step, form, publishError, publishStatus } = useAppSelector(
+    (state) => state.createEvent,
+  )
+  const [validationErrors, setValidationErrors] = useState<string[]>([])
+
+  const totalPotentialRevenue = useMemo(
+    () =>
+      form.ticketTypes.reduce(
+        (sum, ticket) => sum + ticket.price * ticket.available,
+        0,
+      ),
+    [form.ticketTypes],
+  )
+
+  const validateStep = (targetStep: 1 | 2 | 3) => {
+    const errors: string[] = []
+
+    if (targetStep === 1) {
+      if (!form.basic.title.trim()) {
+        errors.push('Title is required.')
+      }
+      if (!form.basic.description.trim()) {
+        errors.push('Description is required.')
+      }
+      if (!form.basic.category.trim()) {
+        errors.push('Category is required.')
+      }
+      if (!form.basic.image.trim() || !isValidImageUrl(form.basic.image)) {
+        errors.push('Provide a valid image URL starting with http:// or https://.')
+      }
+    }
+
+    if (targetStep === 2) {
+      if (!form.schedule.date) {
+        errors.push('Date is required.')
+      }
+      if (!form.schedule.time) {
+        errors.push('Time is required.')
+      }
+      if (!form.schedule.location.trim()) {
+        errors.push('Location is required.')
+      }
+
+      if (form.ticketTypes.length === 0) {
+        errors.push('Add at least one ticket type.')
+      }
+
+      const hasInvalidTicket = form.ticketTypes.some(
+        (ticket) =>
+          !ticket.name.trim() ||
+          !Number.isFinite(ticket.price) ||
+          ticket.price < 0 ||
+          !Number.isFinite(ticket.available) ||
+          ticket.available < 1,
+      )
+
+      if (hasInvalidTicket) {
+        errors.push('All ticket types require valid name, price, and availability.')
+      }
+    }
+
+    setValidationErrors(errors)
+    return errors.length === 0
+  }
+
+  const handleNext = () => {
+    if (step === 1 && !validateStep(1)) {
+      return
+    }
+    if (step === 2 && !validateStep(2)) {
+      return
+    }
+
+    setValidationErrors([])
+    dispatch(nextStep())
+  }
+
+  const handlePublish = async () => {
+    const isBasicValid = validateStep(1)
+    const isDetailsValid = validateStep(2)
+
+    if (!isBasicValid || !isDetailsValid) {
+      return
+    }
+
+    try {
+      const created = await dispatch(publishEventThunk()).unwrap()
+      clearCreateEventDraft()
+      dispatch(resetCreateEventForm())
+      setValidationErrors([])
+      await queryClient.invalidateQueries({ queryKey: ['events'] })
+      navigate(`/events/${created.id}`)
+    } catch {
+      // handled by slice state
+    }
+  }
+
+  return (
+    <main className="create-event-page">
+      <section className="booking-header">
+        <Link to="/events" className="back-link">
+          ← Back to events
+        </Link>
+        <p className="eyebrow">Create Event</p>
+        <h1>Publish a new event</h1>
+        <p className="hero-copy">
+          Build your event in three steps and publish when everything is ready.
+        </p>
+      </section>
+
+      <ol className="booking-steps" aria-label="Create event progress">
+        <li className={step >= 1 ? 'active' : ''}>1. Basic Info</li>
+        <li className={step >= 2 ? 'active' : ''}>2. Date, Location, Tickets</li>
+        <li className={step >= 3 ? 'active' : ''}>3. Preview & Publish</li>
+      </ol>
+
+      {validationErrors.length > 0 ? (
+        <section className="booking-panel create-errors">
+          <h2>Fix these before continuing</h2>
+          <ul>
+            {validationErrors.map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {publishError ? (
+        <p className="field-error booking-error">{publishError}</p>
+      ) : null}
+
+      {step === 1 ? (
+        <section className="booking-panel">
+          <div className="booking-panel-header">
+            <h2>Basic information</h2>
+            <p>Tell attendees what your event is about.</p>
+          </div>
+
+          <label className="field-inline">
+            Title
+            <input
+              type="text"
+              value={form.basic.title}
+              onChange={(event) =>
+                dispatch(
+                  setBasicField({ field: 'title', value: event.target.value }),
+                )
+              }
+            />
+          </label>
+
+          <label className="field-inline">
+            Description
+            <textarea
+              className="create-textarea"
+              value={form.basic.description}
+              onChange={(event) =>
+                dispatch(
+                  setBasicField({
+                    field: 'description',
+                    value: event.target.value,
+                  }),
+                )
+              }
+            />
+          </label>
+
+          <label className="field-inline">
+            Category
+            <input
+              type="text"
+              value={form.basic.category}
+              onChange={(event) =>
+                dispatch(
+                  setBasicField({ field: 'category', value: event.target.value }),
+                )
+              }
+            />
+          </label>
+
+          <label className="field-inline">
+            Image URL
+            <input
+              type="url"
+              value={form.basic.image}
+              onChange={(event) =>
+                dispatch(
+                  setBasicField({ field: 'image', value: event.target.value }),
+                )
+              }
+            />
+          </label>
+        </section>
+      ) : null}
+
+      {step === 2 ? (
+        <section className="booking-panel">
+          <div className="booking-panel-header">
+            <h2>Date, time, location and tickets</h2>
+            <p>Set schedule details and ticket options.</p>
+          </div>
+
+          <div className="create-grid-3">
+            <label className="field-inline">
+              Date
+              <input
+                type="date"
+                value={form.schedule.date}
+                onChange={(event) =>
+                  dispatch(
+                    setScheduleField({
+                      field: 'date',
+                      value: event.target.value,
+                    }),
+                  )
+                }
+              />
+            </label>
+
+            <label className="field-inline">
+              Time
+              <input
+                type="time"
+                value={form.schedule.time}
+                onChange={(event) =>
+                  dispatch(
+                    setScheduleField({
+                      field: 'time',
+                      value: event.target.value,
+                    }),
+                  )
+                }
+              />
+            </label>
+
+            <label className="field-inline">
+              Location
+              <input
+                type="text"
+                value={form.schedule.location}
+                onChange={(event) =>
+                  dispatch(
+                    setScheduleField({
+                      field: 'location',
+                      value: event.target.value,
+                    }),
+                  )
+                }
+              />
+            </label>
+          </div>
+
+          <div className="ticket-picker create-ticket-list">
+            {form.ticketTypes.map((ticket) => (
+              <article key={ticket.id} className="ticket-option selected">
+                <div className="create-ticket-fields">
+                  <label>
+                    Name
+                    <input
+                      type="text"
+                      value={ticket.name}
+                      onChange={(event) =>
+                        dispatch(
+                          setTicketField({
+                            id: ticket.id,
+                            field: 'name',
+                            value: event.target.value,
+                          }),
+                        )
+                      }
+                    />
+                  </label>
+
+                  <label>
+                    Price
+                    <input
+                      type="number"
+                      min={0}
+                      value={ticket.price}
+                      onChange={(event) =>
+                        dispatch(
+                          setTicketField({
+                            id: ticket.id,
+                            field: 'price',
+                            value: event.target.value,
+                          }),
+                        )
+                      }
+                    />
+                  </label>
+
+                  <label>
+                    Available
+                    <input
+                      type="number"
+                      min={1}
+                      value={ticket.available}
+                      onChange={(event) =>
+                        dispatch(
+                          setTicketField({
+                            id: ticket.id,
+                            field: 'available',
+                            value: event.target.value,
+                          }),
+                        )
+                      }
+                    />
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  className="danger-button"
+                  onClick={() => dispatch(removeTicketType(ticket.id))}
+                >
+                  Remove
+                </button>
+              </article>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => dispatch(addTicketType())}
+          >
+            Add Ticket Type
+          </button>
+        </section>
+      ) : null}
+
+      {step === 3 ? (
+        <section className="booking-panel">
+          <div className="booking-panel-header">
+            <h2>Preview and publish</h2>
+            <p>Review your event before publishing.</p>
+          </div>
+
+          <div className="confirmation-summary">
+            <div>
+              <strong>{form.basic.title || 'Untitled event'}</strong>
+              <p>{form.basic.description || 'No description yet.'}</p>
+              <p>{form.basic.category}</p>
+            </div>
+            <div>
+              <p>
+                {form.schedule.date || 'No date'} at {form.schedule.time || 'No time'}
+              </p>
+              <p>{form.schedule.location || 'No location'}</p>
+              <p>Potential revenue {formatCurrency(totalPotentialRevenue)}</p>
+            </div>
+            <div>
+              <span>Ticket types</span>
+              {form.ticketTypes.map((ticket) => (
+                <p key={ticket.id}>
+                  {ticket.name}: {formatCurrency(ticket.price)} x {ticket.available}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          {form.basic.image ? (
+            <img
+              src={form.basic.image}
+              alt="Event preview"
+              className="create-preview-image"
+            />
+          ) : null}
+        </section>
+      ) : null}
+
+      <section className="form-actions create-actions">
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => dispatch(previousStep())}
+          disabled={step === 1 || publishStatus === 'loading'}
+        >
+          Back
+        </button>
+
+        {step < 3 ? (
+          <button
+            type="button"
+            className="primary-button"
+            onClick={handleNext}
+            disabled={publishStatus === 'loading'}
+          >
+            Next
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="primary-button"
+            onClick={handlePublish}
+            disabled={publishStatus === 'loading'}
+          >
+            {publishStatus === 'loading' ? 'Publishing...' : 'Publish Event'}
+          </button>
+        )}
+      </section>
+    </main>
+  )
+}

@@ -488,6 +488,73 @@
   padding: 28px 20px 52px;
 }
 
+.create-event-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 52px;
+}
+
+.create-errors h2 {
+  margin-top: 0;
+}
+
+.create-errors ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #8a2f2f;
+}
+
+.create-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.create-textarea {
+  min-height: 110px;
+  border: 1px solid #95b6a6;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.create-ticket-list {
+  margin-bottom: 14px;
+}
+
+.create-ticket-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.create-ticket-fields label {
+  display: grid;
+  gap: 6px;
+  color: #21473a;
+}
+
+.create-ticket-fields input {
+  border: 1px solid #95b6a6;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.create-preview-image {
+  margin-top: 12px;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border: 1px solid #c6dfd3;
+  border-radius: 14px;
+}
+
+.create-actions {
+  margin-top: 16px;
+}
+
 .bookings-filter-bar {
   display: flex;
   gap: 10px;
@@ -598,6 +665,11 @@
   .bookings-filter-bar,
   .booking-card-actions {
     flex-direction: column;
+  }
+
+  .create-grid-3,
+  .create-ticket-fields {
+    grid-template-columns: 1fr;
   }
 }
 

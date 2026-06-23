@@ -11,6 +11,7 @@ function App() {
         <nav className="top-nav" aria-label="Primary">
           <Link to="/events">Events</Link>
           <Link to="/my-bookings">My Bookings</Link>
+          <Link to="/create-event">Create Event</Link>
         </nav>
         <p>Discovery, booking, and planning in one place</p>
       </header>
