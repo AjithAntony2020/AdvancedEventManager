@@ -12,6 +12,9 @@ import App from './App.tsx'
 import EventsPage from './features/events/EventsPage'
 import EventDetailsPage from './features/events/EventDetailsPage'
 import { eventDetailsLoader } from './features/events/detailLoader'
+import BookingPage from './features/bookings/BookingPage'
+import { bookingLoader } from './features/bookings/loader'
+import { bookingAction } from './features/bookings/action'
 
 const queryClient = new QueryClient()
 const router = createBrowserRouter([
@@ -25,6 +28,12 @@ const router = createBrowserRouter([
         path: 'events/:id',
         element: <EventDetailsPage />,
         loader: eventDetailsLoader,
+      },
+      {
+        path: 'book/:eventId',
+        element: <BookingPage />,
+        loader: bookingLoader,
+        action: bookingAction,
       },
       { path: '*', element: <Navigate to="/events" replace /> },
     ],

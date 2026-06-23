@@ -1,0 +1,58 @@
+import type { EventItem } from '../events/types'
+
+export interface BookingSelection {
+  ticketId: string
+  ticketName: string
+  quantity: number
+  price: number
+  totalAmount: number
+}
+
+export interface AttendeeInfo {
+  name: string
+  email: string
+  phone: string
+}
+
+export interface BookingSummary {
+  id: string
+  eventId: string
+  eventTitle: string
+  ticketName: string
+  quantity: number
+  totalAmount: number
+  attendee: AttendeeInfo
+  referenceNumber: string
+}
+
+export interface BookingActionErrorMap {
+  name?: string
+  email?: string
+  phone?: string
+  ticketId?: string
+  quantity?: string
+}
+
+export type BookingActionData =
+  | {
+      intent: 'validate-attendee'
+      ok: true
+      attendee: AttendeeInfo
+      selection: BookingSelection
+    }
+  | {
+      intent: 'validate-attendee'
+      ok: false
+      errors: BookingActionErrorMap
+    }
+
+export interface BookingLoaderData {
+  event: EventItem
+}
+
+export interface BookingState {
+  step: 1 | 2 | 3
+  selectedTicketId: string
+  quantity: number
+  attendee: AttendeeInfo
+}

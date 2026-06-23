@@ -52,9 +52,9 @@ export default function EventDetailsPage() {
             </div>
             <div className="details-actions">
               <p className="price-chip">From {formatCurrency(lowestPrice)}</p>
-              <button type="button" className="book-now-button">
+              <Link to={`/book/${event.id}`} className="book-now-button">
                 Book Now
-              </button>
+              </Link>
             </div>
           </div>
         </div>
